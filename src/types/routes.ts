@@ -1,17 +1,18 @@
 export enum ROUTES {
+  AUTH = 'AUTH',
   DASHBOARD = 'DASHBOARD',
-  MARKET = 'MARKET',
-  DATA = 'DATA',
-  CHART = 'CHART',
+  MAIN = 'MAIN',
+  STATISTICS = 'STATISTICS',
+  PROFILE = 'PROFILE',
 }
 
 export type RootStackParamList = {
+  [ROUTES.AUTH]: undefined;
   [ROUTES.DASHBOARD]: undefined;
-} & TabBarStackParamList
+} & TabBarStackParamList;
 
 export type TabBarStackParamList = {
-  [ROUTES.MARKET]: undefined;
-  [ROUTES.DATA]: undefined;
-  [ROUTES.CHART]: undefined;
-}
-
+  [ROUTES.MAIN]: undefined;
+  [ROUTES.STATISTICS]: undefined;
+  [ROUTES.PROFILE]: undefined;
+};

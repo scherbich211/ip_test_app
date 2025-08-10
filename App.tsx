@@ -2,42 +2,36 @@ import * as eva from '@eva-design/eva';
 import {ApplicationProvider, IconRegistry} from '@ui-kitten/components';
 import {useFonts} from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
-import {useCallback, useState} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {useCallback} from 'react';
+import {Platform, StyleSheet, View} from 'react-native';
+import WebWrapper from './src/components/WebWrapper';
+import {AuthProvider, useAuth} from './src/contexts/AuthContext';
 import AppNavigator from './src/screens';
+import AuthNavigator from './src/screens/auth/AuthNavigator';
 
-import {TContext, TLocationInfo} from '@Types/index';
 import {EvaIconsPack} from '@ui-kitten/eva-icons';
-import React from 'react';
+import {Provider} from 'react-redux';
+import store from 'src/redux/store';
 
-//todo Dear friend, this turnip was complete garbage 
-//* - it became garbage into which I added working code. 
-//! I DIDNT GET PAID for this at all, I'm still OPEN TO WORK. 
-//todo Total time spent - 16 hours.
-//* I hope you will be understanding.
-//? Good luck
-//! tg: alxndr_schrbkv
+// App Content Component that uses auth context
+const AppContent = () => {
+  const {user, loading} = useAuth();
 
-type TDataContext = React.Context<TContext>;
+  if (loading) {
+    // You can add a loading screen component here
+    return <View style={styles.flex} />;
+  }
 
-export const DataContext: TDataContext = React.createContext({
-  info: undefined,
-  image: undefined,
-  changeInfo: () => {},
-  changeImage: () => {},
-});
+  // Show auth screens if user is not authenticated
+  if (!user) {
+    return <AuthNavigator key="auth-navigator" />;
+  }
+
+  // Show main app if user is authenticated
+  return <AppNavigator key="main-navigator" />;
+};
 
 export default function App() {
-  const [info, setInfo] = useState<TLocationInfo>(undefined);
-  const [image, setImage] = useState<number | undefined>(undefined);
-  
-  const updateInfo = (newInfo: TLocationInfo) => {
-    setInfo(newInfo);
-  };
-  const updateImage = (newImage: number) => {
-    setImage(newImage);
-  };
-
   const [fontsLoaded] = useFonts({
     'Rubik-Regular': require('./assets/fonts/Rubik-Regular.ttf'),
     'Rubik-Bold': require('./assets/fonts/Rubik-Bold.ttf'),
@@ -54,20 +48,26 @@ export default function App() {
     return null;
   }
 
+  const MainApp = () => (
+    <Provider store={store}>
+      <AuthProvider>
+        <IconRegistry icons={EvaIconsPack} />
+        <ApplicationProvider {...eva} theme={eva.light}>
+          <AppContent />
+        </ApplicationProvider>
+      </AuthProvider>
+    </Provider>
+  );
+
   return (
     <View style={styles.flex} onLayout={onLayoutRootView}>
-      <IconRegistry icons={EvaIconsPack} />
-      <ApplicationProvider {...eva} theme={eva.light}>
-        <DataContext.Provider
-          value={{
-            info,
-            image,
-            changeInfo: updateInfo,
-            changeImage: updateImage,
-          }}>
-          <AppNavigator />
-        </DataContext.Provider>
-      </ApplicationProvider>
+      {Platform.OS === 'web' ? (
+        <WebWrapper>
+          <MainApp />
+        </WebWrapper>
+      ) : (
+        <MainApp />
+      )}
     </View>
   );
 }
